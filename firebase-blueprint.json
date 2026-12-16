@@ -1,0 +1,418 @@
+{
+  "entities": {
+    "Expense": {
+      "title": "Expense",
+      "description": "A categorized personal transaction (expense, income, or account transfer) belonging to a user for a specific month.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID matching request.auth.uid."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short transaction label (1-80 characters)."
+        },
+        "amountCents": {
+          "type": "integer",
+          "description": "Positive transaction amount in minor units (1 to 1000000000)."
+        },
+        "entryType": {
+          "type": "string",
+          "enum": ["EXPENSE", "INCOME", "TRANSFER"],
+          "description": "Optional transaction type (defaults to EXPENSE for legacy records)."
+        },
+        "category": {
+          "type": "string",
+          "description": "Spending, income, or transfer category identifier (built-in key or custom_* ID)."
+        },
+        "monthKey": {
+          "type": "string",
+          "description": "Year-month bucket formatted as YYYY-MM."
+        },
+        "spentAtMillis": {
+          "type": "integer",
+          "description": "Epoch milliseconds when the transaction occurred."
+        },
+        "accountId": {
+          "type": "string",
+          "description": "Optional source or destination account ID."
+        },
+        "toAccountId": {
+          "type": "string",
+          "description": "Optional destination account ID for TRANSFER transactions."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional note up to 200 characters."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "amountCents",
+        "category",
+        "monthKey",
+        "spentAtMillis",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Budget": {
+      "title": "Budget",
+      "description": "A monthly spending limit for a specific category or overall month.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID matching request.auth.uid."
+        },
+        "monthKey": {
+          "type": "string",
+          "description": "Year-month bucket formatted as YYYY-MM."
+        },
+        "category": {
+          "type": "string",
+          "description": "Target built-in category, custom_* category ID, or OVERALL monthly cap."
+        },
+        "limitCents": {
+          "type": "integer",
+          "description": "Positive monthly budget limit in minor units (1 to 1000000000)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "monthKey",
+        "category",
+        "limitCents",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LoanRecord": {
+      "title": "LoanRecord",
+      "description": "A lent or borrowed money ledger entry with partial repayment and settlement tracking.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID matching request.auth.uid."
+        },
+        "personName": {
+          "type": "string",
+          "description": "Counterparty name (1-60 characters)."
+        },
+        "direction": {
+          "type": "string",
+          "enum": ["LENT", "BORROWED"],
+          "description": "Whether money was lent to or borrowed from the person."
+        },
+        "principalCents": {
+          "type": "integer",
+          "description": "Original principal amount in minor units (1 to 1000000000)."
+        },
+        "paidCents": {
+          "type": "integer",
+          "description": "Repaid amount in minor units (0 to principalCents)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ACTIVE", "SETTLED"],
+          "description": "Current settlement status."
+        },
+        "dueDateMillis": {
+          "type": "integer",
+          "description": "Optional due date in epoch milliseconds."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional memo up to 200 characters."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "personName",
+        "direction",
+        "principalCents",
+        "paidCents",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavingsGoal": {
+      "title": "SavingsGoal",
+      "description": "A monthly savings target and cumulative saved progress for a user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID matching request.auth.uid."
+        },
+        "monthKey": {
+          "type": "string",
+          "description": "Year-month bucket formatted as YYYY-MM."
+        },
+        "targetCents": {
+          "type": "integer",
+          "description": "Positive monthly savings target in minor units (1 to 1000000000)."
+        },
+        "savedCents": {
+          "type": "integer",
+          "description": "Amount saved this month in minor units (0 to 1000000000)."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional goal label or motivation up to 100 characters."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "monthKey",
+        "targetCents",
+        "savedCents",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LedgerAccount": {
+      "title": "LedgerAccount",
+      "description": "A user financial account or wallet (Bank, Cash, Card, UPI/Wallet, Savings).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID matching request.auth.uid."
+        },
+        "name": {
+          "type": "string",
+          "description": "Account display name (1-50 characters)."
+        },
+        "accountType": {
+          "type": "string",
+          "enum": ["BANK", "CASH", "CARD", "WALLET", "SAVINGS"],
+          "description": "Account classification."
+        },
+        "initialBalanceCents": {
+          "type": "integer",
+          "description": "Opening balance in minor units (-1000000000 to 1000000000)."
+        },
+        "colorIndex": {
+          "type": "integer",
+          "description": "Palette color index (0 to 15)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "accountType",
+        "initialBalanceCents",
+        "colorIndex",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RecurringTransaction": {
+      "title": "RecurringTransaction",
+      "description": "A scheduled recurring expense, income, or transfer template.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID matching request.auth.uid."
+        },
+        "title": {
+          "type": "string",
+          "description": "Recurring entry title (1-80 characters)."
+        },
+        "amountCents": {
+          "type": "integer",
+          "description": "Positive amount in minor units (1 to 1000000000)."
+        },
+        "entryType": {
+          "type": "string",
+          "enum": ["EXPENSE", "INCOME", "TRANSFER"],
+          "description": "Transaction type to generate."
+        },
+        "category": {
+          "type": "string",
+          "description": "Category identifier matching Expense categories."
+        },
+        "frequency": {
+          "type": "string",
+          "enum": ["WEEKLY", "MONTHLY", "YEARLY"],
+          "description": "Recurrence interval."
+        },
+        "nextDueMillis": {
+          "type": "integer",
+          "description": "Next scheduled due timestamp in epoch milliseconds."
+        },
+        "accountId": {
+          "type": "string",
+          "description": "Optional associated account ID."
+        },
+        "toAccountId": {
+          "type": "string",
+          "description": "Optional destination account ID for recurring transfers."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional note up to 200 characters."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the recurring schedule is active."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "amountCents",
+        "entryType",
+        "category",
+        "frequency",
+        "nextDueMillis",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomCategory": {
+      "title": "CustomCategory",
+      "description": "A user-defined expense or income category with personalized icon and accent color.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID matching request.auth.uid."
+        },
+        "name": {
+          "type": "string",
+          "description": "Category display name (1-40 characters)."
+        },
+        "entryType": {
+          "type": "string",
+          "enum": ["EXPENSE", "INCOME"],
+          "description": "Whether this custom category applies to expenses or income."
+        },
+        "iconKey": {
+          "type": "string",
+          "description": "Icon identifier from CustomCategoryIcon enum."
+        },
+        "colorIndex": {
+          "type": "integer",
+          "description": "Palette color index (0 to 15)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "entryType",
+        "iconKey",
+        "colorIndex",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "User-scoped personal transactions (expenses, income, and transfers)."
+    },
+    "/users/{userId}/budgets/{budgetId}": {
+      "schema": { "$ref": "#/entities/Budget" },
+      "description": "User-scoped monthly category and overall budget limits."
+    },
+    "/users/{userId}/loans/{loanId}": {
+      "schema": { "$ref": "#/entities/LoanRecord" },
+      "description": "User-scoped lent and borrowed money records."
+    },
+    "/users/{userId}/savings_goals/{goalId}": {
+      "schema": { "$ref": "#/entities/SavingsGoal" },
+      "description": "User-scoped monthly savings goals and progress."
+    },
+    "/users/{userId}/accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/LedgerAccount" },
+      "description": "User-scoped financial accounts and wallets."
+    },
+    "/users/{userId}/recurring/{recurringId}": {
+      "schema": { "$ref": "#/entities/RecurringTransaction" },
+      "description": "User-scoped scheduled recurring transactions."
+    },
+    "/users/{userId}/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/CustomCategory" },
+      "description": "User-scoped custom expense and income categories."
+    }
+  }
+}
